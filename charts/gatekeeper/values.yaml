@@ -110,6 +110,93 @@ ingress:
   #    hosts:
   #      - chart-example.local
 
+gateway:
+  # -- Create a Gateway API `Gateway` resource.
+  create: false
+  # -- Name of the Gateway (defaults to the full name of the chart)
+  name: ""
+  # -- Name of the GatewayClass used by the Gateway (required when `gateway.create` is true)
+  gatewayClassName: ""
+  # -- Annotations for the Gateway resource
+  annotations: {}
+  # -- Additional labels for the Gateway resource
+  labels: {}
+  # -- Infrastructure configuration of the Gateway: labels and annotations propagated to the generated resources and `parametersRef` to implementation specific parameters (e.g. Envoy Gateway `EnvoyProxy`)
+  infrastructure: {}
+  #   parametersRef:
+  #     group: gateway.envoyproxy.io
+  #     kind: EnvoyProxy
+  #     name: custom-proxy-config
+
+  # -- Requested addresses of the Gateway
+  addresses: []
+  #  - type: IPAddress
+  #    value: 10.0.0.10
+
+  # -- Listeners of the Gateway. An HTTPS listener requires a TLS secret in `tls.certificateRefs`
+  # @default -- See [values.yaml](values.yaml)
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+  #  - name: https
+  #    protocol: HTTPS
+  #    port: 443
+  #    tls:
+  #      mode: Terminate
+  #      certificateRefs:
+  #        - kind: Secret
+  #          name: chart-example-tls
+  #    allowedRoutes:
+  #      namespaces:
+  #        from: Same
+
+httpRoute:
+  # -- Enable Gateway API `HTTPRoute` resource
+  enabled: false
+  # -- Annotations for the HTTPRoute resources
+  annotations: {}
+  # -- Additional labels for the HTTPRoute resources
+  labels: {}
+  # -- Gateways the HTTPRoute is attached to (required when `gateway.create` is false, defaults to the Gateway created by the chart)
+  parentRefs: []
+  #  - name: shared-gateway
+  #    namespace: gateway-system
+  #    sectionName: https
+
+  # -- Listener of the Gateway created by the chart the HTTPRoute is attached to, used only when `httpRoute.parentRefs` is empty (all listeners when empty, required when `httpRoute.httpsRedirect.enabled` is true)
+  sectionName: ""
+  httpsRedirect:
+    # -- Create an additional HTTPRoute redirecting HTTP requests to HTTPS
+    enabled: false
+    # -- HTTP status code of the redirect. One of `301`, `302`
+    statusCode: 301
+    # -- Gateways the redirect HTTPRoute is attached to (required when `gateway.create` is false, defaults to the Gateway created by the chart)
+    parentRefs: []
+    #  - name: shared-gateway
+    #    namespace: gateway-system
+    #    sectionName: http
+
+    # -- Listener of the Gateway created by the chart the redirect HTTPRoute is attached to, used only when `httpRoute.httpsRedirect.parentRefs` is empty
+    sectionName: http
+  # -- Hostnames matched by the HTTPRoute resources
+  # @default -- See [values.yaml](values.yaml)
+  hostnames:
+    - chart-example.local
+  # -- Rules of the HTTPRoute. `backendRefs` defaults to the Gatekeeper service proxy port when not set
+  # @default -- See [values.yaml](values.yaml)
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+  #    filters: []
+  #    timeouts:
+  #      request: 30s
+
 ## CPU and memory resource requests/limits
 resources:
   # -- Maximum amount of compute resources allowed

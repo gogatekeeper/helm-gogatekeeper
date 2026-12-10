@@ -1,6 +1,6 @@
 # gatekeeper
 
-![Version: 0.1.68](https://img.shields.io/badge/Version-0.1.68-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 5.1.0](https://img.shields.io/badge/AppVersion-5.1.0-informational?style=flat-square)
+![Version: 0.1.69](https://img.shields.io/badge/Version-0.1.69-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 5.1.0](https://img.shields.io/badge/AppVersion-5.1.0-informational?style=flat-square)
 
 Gatekeeper is a proxy which integrates with OpenID Connect (OIDC) Providers, it supports both access tokens in a browser cookie or bearer tokens.
 
@@ -68,7 +68,26 @@ For the complete list of all available configuration options, please read the
 | extraVolumeMounts | list | `[]` | Array to add extra mounts |
 | extraVolumes | list | `[]` | Array to add extra volumes |
 | fullnameOverride | string | `""` | Overrides the full name of the chart |
+| gateway.addresses | list | `[]` | Requested addresses of the Gateway |
+| gateway.annotations | object | `{}` | Annotations for the Gateway resource |
+| gateway.create | bool | `false` | Create a Gateway API `Gateway` resource. Usually a Gateway is shared and managed by the platform, in this case keep it disabled and set `httpRoute.parentRefs` |
+| gateway.gatewayClassName | string | `""` | Name of the GatewayClass used by the Gateway (required when `gateway.create` is true) |
+| gateway.infrastructure | object | `{}` | Infrastructure configuration of the Gateway: labels and annotations propagated to the generated resources and `parametersRef` to implementation specific parameters (e.g. Envoy Gateway `EnvoyProxy`) |
+| gateway.labels | object | `{}` | Additional labels for the Gateway resource |
+| gateway.listeners | list | See [values.yaml](values.yaml) | Listeners of the Gateway. An HTTPS listener requires a TLS secret in `tls.certificateRefs` |
+| gateway.name | string | `""` | Name of the Gateway (defaults to the full name of the chart) |
 | hostAliases | list | `[]` |  |
+| httpRoute.annotations | object | `{}` | Annotations for the HTTPRoute resources |
+| httpRoute.enabled | bool | `false` | Enable Gateway API `HTTPRoute` resource |
+| httpRoute.hostnames | list | See [values.yaml](values.yaml) | Hostnames matched by the HTTPRoute resources |
+| httpRoute.httpsRedirect.enabled | bool | `false` | Create an additional HTTPRoute redirecting HTTP requests to HTTPS |
+| httpRoute.httpsRedirect.parentRefs | list | `[]` | Gateways the redirect HTTPRoute is attached to (required when `gateway.create` is false, defaults to the Gateway created by the chart) |
+| httpRoute.httpsRedirect.sectionName | string | `"http"` | Listener of the Gateway created by the chart the redirect HTTPRoute is attached to, used only when `httpRoute.httpsRedirect.parentRefs` is empty |
+| httpRoute.httpsRedirect.statusCode | int | `301` | HTTP status code of the redirect. One of `301`, `302` |
+| httpRoute.labels | object | `{}` | Additional labels for the HTTPRoute resources |
+| httpRoute.parentRefs | list | `[]` | Gateways the HTTPRoute is attached to (required when `gateway.create` is false, defaults to the Gateway created by the chart) |
+| httpRoute.rules | list | See [values.yaml](values.yaml) | Rules of the HTTPRoute. `backendRefs` defaults to the Gatekeeper service proxy port when not set |
+| httpRoute.sectionName | string | `""` | Listener of the Gateway created by the chart the HTTPRoute is attached to, used only when `httpRoute.parentRefs` is empty (all listeners when empty, required when `httpRoute.httpsRedirect.enabled` is true) |
 | image.digest | string | `""` | Container image digest sha256:(hash) |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. One of `Always`, `Never`, `IfNotPresent` |
 | image.registry | string | `"quay.io"` | Container image registry |
