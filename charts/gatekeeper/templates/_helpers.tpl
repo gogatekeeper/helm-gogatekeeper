@@ -91,3 +91,7 @@ Return the target Kubernetes version
 {{- define "gatekeeper.kubeVersion" -}}
   {{- default .Capabilities.KubeVersion.Version .Values.kubeVersionOverride }}
 {{- end -}}
+
+{{- define "gatekeeper.gatewayName" -}}
+{{- default (include "gatekeeper.fullname" .) .Values.gateway.name | trunc 63 | trimSuffix "-" }}
+{{- end -}}

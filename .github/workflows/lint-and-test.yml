@@ -52,5 +52,8 @@ jobs:
           kubectl apply -f .github/manifest.yaml
           kubectl rollout status deployment/keycloak --timeout=600s
 
+      - name: "Install Gateway API CRDs"
+        run: kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
+
       - name: Run chart-testing (install)
         run: ct install --config .github/ct.yaml

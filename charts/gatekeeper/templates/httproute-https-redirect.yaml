@@ -1,0 +1,37 @@
+{{- if and .Values.httpRoute.enabled .Values.httpRoute.httpsRedirect.enabled -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "gatekeeper.fullname" . | trunc 48 | trimSuffix "-" }}-https-redirect
+  labels:
+    {{- include "gatekeeper.labels" . | nindent 4 }}
+    {{- with .Values.httpRoute.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- if .Values.httpRoute.httpsRedirect.parentRefs }}
+    {{- tpl (toYaml .Values.httpRoute.httpsRedirect.parentRefs) . | nindent 4 }}
+    {{- else if .Values.gateway.create }}
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ include "gatekeeper.gatewayName" . }}
+      sectionName: {{ required "httpRoute.httpsRedirect.sectionName is required" .Values.httpRoute.httpsRedirect.sectionName }}
+    {{- else }}
+    {{- fail "httpRoute.httpsRedirect.parentRefs must be set when gateway.create is false" }}
+    {{- end }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: {{ .Values.httpRoute.httpsRedirect.statusCode }}
+{{- end }}
